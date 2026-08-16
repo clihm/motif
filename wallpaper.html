@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title id="pageTitle">Wallpaper — Motif</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        colors: {
+          canvas: "#121013",
+          panel: "#1B181D",
+          line: "#2B282D",
+          amber: "#E8B04B",
+          cream: "#F5F2EC",
+          stone: "#A39E95",
+        },
+        fontFamily: {
+          display: ["Fraunces", "serif"],
+          mono: ["IBM Plex Mono", "monospace"],
+        },
+      },
+    },
+  };
+</script>
+<link rel="stylesheet" href="motif-style.css" />
+</head>
+<body class="bg-canvas text-cream antialiased">
+
+<header class="sticky top-0 z-40 border-b border-line/80 bg-canvas/85 backdrop-blur">
+  <div class="mx-auto flex max-w-6xl items-center gap-4 px-5 py-4 sm:px-8">
+    <a href="index.html" class="font-display text-xl italic tracking-tight text-cream">Motif</a>
+    <nav class="ml-8 hidden items-center gap-7 text-sm text-stone md:flex">
+      <a href="index.html#grid" class="hover:text-cream transition">Explore</a>
+      <a href="index.html#collections" class="hover:text-cream transition">Collections</a>
+      <a href="index.html#about" class="hover:text-cream transition">About</a>
+    </nav>
+    <a href="index.html" class="ml-auto inline-flex items-center gap-1.5 text-sm text-stone hover:text-cream transition">
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none"><path d="M19 12H5M11 18l-6-6 6-6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      Back to Explore
+    </a>
+  </div>
+</header>
+
+<main class="mx-auto max-w-6xl px-5 py-8 sm:px-8 sm:py-12" id="detailMain">
+  <!-- injected by script -->
+</main>
+
+<section class="mx-auto max-w-6xl px-5 pb-20 sm:px-8" id="similarSection">
+  <div class="mb-6 border-t border-line pt-10">
+    <p class="font-mono text-xs uppercase tracking-[0.15em] text-amber">More Like This</p>
+    <h2 class="mt-2 font-display text-2xl text-cream sm:text-3xl" id="similarHeading">Similar Wallpapers</h2>
+  </div>
+  <div class="masonry columns-2 sm:columns-3 lg:columns-4" id="similarGrid"></div>
+</section>
+
+<footer class="grain border-t border-line bg-panel/40">
+  <div class="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+    <div class="flex flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
+      <div>
+        <a href="index.html" class="font-display text-lg italic text-cream">Motif</a>
+        <p class="mt-2 max-w-sm text-sm text-stone">A small wallpaper library, kept small on purpose. Free to use on any device.</p>
+      </div>
+      <p class="font-mono text-xs text-stone">© 2026 Motif · Built for demo purposes</p>
+    </div>
+  </div>
+</footer>
+
+<script src="motif-data.js"></script>
+<script src="motif-script.js"></script>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const wallpaper = getWallpaperById(params.get("id")) || WALLPAPERS[0];
+  document.getElementById("pageTitle").textContent = `${wallpaper.title} — Motif`;
+
+  const RESOLUTIONS = [
+    { label: "Mobile", size: "1170 × 2532", w: 800 },
+    { label: "Desktop", size: "1920 × 1080", w: 1600 },
+    { label: "4K", size: "3840 × 2160", w: 2400 },
+  ];
+
+  document.getElementById("detailMain").innerHTML = `
+    <div class="grid grid-cols-1 gap-8 lg:grid-cols-[1.3fr_1fr] lg:gap-12">
+      <div class="overflow-hidden rounded-2xl bg-panel">
+        <img src="${wallpaper.img}" alt="${wallpaper.title} — full preview" class="w-full h-auto max-h-[75vh] object-cover" />
+      </div>
+
+      <div>
+        <p class="font-mono text-xs uppercase tracking-[0.15em] text-amber">${wallpaper.category}</p>
+        <h1 class="mt-3 font-display text-4xl leading-tight text-cream">${wallpaper.title}</h1>
+        <p class="mt-2 text-sm text-stone">by ${wallpaper.photographer}</p>
+
+        <div class="mt-5 flex items-center gap-4 border-y border-line py-4 font-mono text-xs text-stone">
+          <span>${formatDownloads(wallpaper.downloads)} downloads</span>
+          <span class="h-1 w-1 rounded-full bg-line"></span>
+          <span>${wallpaper.w} × ${wallpaper.h}</span>
+        </div>
+
+        <div class="mt-6">
+          <p class="mb-3 font-mono text-xs uppercase tracking-wide text-stone">Download</p>
+          <div class="flex flex-col gap-2.5" id="downloadList"></div>
+        </div>
+
+        <div class="mt-7">
+          <p class="mb-3 font-mono text-xs uppercase tracking-wide text-stone">Tags</p>
+          <div class="flex flex-wrap gap-2">
+            ${wallpaper.tags.map(t => `<a href="index.html" class="rounded-full border border-line px-3 py-1 text-xs text-stone hover:border-amber/60 hover:text-cream transition">#${t}</a>`).join("")}
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  document.getElementById("downloadList").innerHTML = RESOLUTIONS.map(r => `
+    <a href="${wallpaper.img.split('?')[0]}?w=${r.w}&q=90" target="_blank" rel="noopener"
+       class="flex items-center justify-between rounded-lg border border-line bg-panel px-4 py-3 text-sm transition hover:border-amber/60">
+      <span class="text-cream">${r.label}</span>
+      <span class="flex items-center gap-3">
+        <span class="font-mono text-xs text-stone">${r.size}</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none"><path d="M12 3v13M6 11l6 6 6-6M5 21h14" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </span>
+    </a>
+  `).join("");
+
+  const similar = WALLPAPERS.filter(w => w.category === wallpaper.category && w.id !== wallpaper.id).slice(0, 8);
+  const fallback = similar.length ? similar : WALLPAPERS.filter(w => w.id !== wallpaper.id).slice(0, 8);
+  document.getElementById("similarGrid").innerHTML = fallback.map(wallpaperCardHTML).join("");
+  document.getElementById("similarHeading").textContent = similar.length ? `More ${wallpaper.category}` : "You Might Also Like";
+</script>
+</body>
+</html>
